@@ -80,26 +80,6 @@ const data_repo = {
   },
 };
 
-const data_repo_zero_stars = {
-  data: {
-    user: {
-      repositories: {
-        nodes: [
-          { name: "test-repo-1", stargazers: { totalCount: 100 } },
-          { name: "test-repo-2", stargazers: { totalCount: 100 } },
-          { name: "test-repo-3", stargazers: { totalCount: 100 } },
-          { name: "test-repo-4", stargazers: { totalCount: 0 } },
-          { name: "test-repo-5", stargazers: { totalCount: 0 } },
-        ],
-        pageInfo: {
-          hasNextPage: true,
-          endCursor: "cursor",
-        },
-      },
-    },
-  },
-};
-
 const error = {
   errors: [
     {
@@ -496,7 +476,9 @@ describe("Test fetchStats", () => {
     mock.reset();
     mock
       .onPost("https://api.github.com/graphql")
-      .reply(200, data_without_pull_requests);
+      .replyOnce(200, data_without_pull_requests)
+      .onPost("https://api.github.com/graphql")
+      .replyOnce(200, data_contributed_to);
     const stats = await fetchStats("anuraghazra", false, [], true);
     const rank = calculateRank({
       all_commits: false,
